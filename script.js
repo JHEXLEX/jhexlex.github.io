@@ -89,3 +89,33 @@ document.querySelectorAll('.published-game').forEach((game) => {
     }
   });
 });
+const portfolioStages = document.querySelectorAll('.game-page main > .portfolio-stage');
+if (portfolioStages.length > 1) {
+  let transitionFrame = 0;
+  const updatePortfolioFade = () => {
+    transitionFrame = 0;
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const headerHeight = document.querySelector('.game-page .topbar')?.getBoundingClientRect().height ?? 0;
+    const stageHeight = Math.max(1, window.innerHeight - headerHeight);
+    portfolioStages.forEach((stage, index) => {
+      let opacity = 1;
+      if (!reducedMotion) {
+        const relativePosition = window.scrollY - index * stageHeight;
+        if (relativePosition >= stageHeight * 0.35) {
+          opacity = 1 - (relativePosition - stageHeight * 0.35) / (stageHeight * 0.3);
+        } else if (relativePosition <= -stageHeight * 0.35) {
+          opacity = 1 - (-relativePosition - stageHeight * 0.35) / (stageHeight * 0.3);
+        }
+        opacity = Math.max(0, Math.min(1, opacity));
+      }
+      stage.style.opacity = String(opacity);
+      stage.style.filter = reducedMotion ? 'none' : `brightness(${0.48 + opacity * 0.52})`;
+    });
+  };
+  const schedulePortfolioFade = () => {
+    if (!transitionFrame) transitionFrame = window.requestAnimationFrame(updatePortfolioFade);
+  };
+  window.addEventListener('scroll', schedulePortfolioFade, { passive: true });
+  window.addEventListener('resize', schedulePortfolioFade);
+  updatePortfolioFade();
+}
