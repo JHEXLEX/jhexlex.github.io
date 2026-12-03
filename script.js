@@ -89,13 +89,13 @@ document.querySelectorAll('.published-game').forEach((game) => {
     }
   });
 });
-const portfolioStages = document.querySelectorAll('.game-page main > .portfolio-stage');
+const portfolioStages = document.querySelectorAll('.detail-page main > .portfolio-stage');
 if (portfolioStages.length > 1) {
   let transitionFrame = 0;
   const updatePortfolioFade = () => {
     transitionFrame = 0;
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const headerHeight = document.querySelector('.game-page .topbar')?.getBoundingClientRect().height ?? 0;
+    const headerHeight = document.querySelector('.detail-page .topbar')?.getBoundingClientRect().height ?? 0;
     const stageHeight = Math.max(1, window.innerHeight - headerHeight);
     portfolioStages.forEach((stage, index) => {
       let opacity = 1;
