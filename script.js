@@ -1,7 +1,9 @@
 const centerExpandedCard = (card) => {
   window.requestAnimationFrame(() => {
     const stage = card.closest('.portfolio-stage');
-    if (stage) {
+    const stageStyle = stage ? window.getComputedStyle(stage) : null;
+    const stageCanScroll = stage && ['auto', 'scroll'].includes(stageStyle.overflowY) && stage.scrollHeight > stage.clientHeight + 1;
+    if (stageCanScroll) {
       const cardBounds = card.getBoundingClientRect();
       const stageBounds = stage.getBoundingClientRect();
       const target = stage.scrollTop + cardBounds.top - stageBounds.top + cardBounds.height / 2 - stage.clientHeight / 2;
@@ -14,6 +16,24 @@ const centerExpandedCard = (card) => {
     const target = window.scrollY + bounds.top + bounds.height / 2 - viewportCenter;
     window.scrollTo({ top: Math.max(0, target), behavior: 'smooth' });
   });
+};
+const closeOtherCards = (selected) => {
+  document.querySelectorAll('.interactive-project[aria-expanded="true"], .published-game[aria-expanded="true"]').forEach((card) => {
+    if (card === selected) return;
+    card.setAttribute('aria-expanded', 'false');
+    if (document.activeElement === card) card.blur();
+  });
+};
+const centerAfterReveal = (card) => {
+  centerExpandedCard(card);
+  const panel = card.querySelector('.feature-copy, .showcase-copy, .published-copy');
+  if (!panel) return;
+  const onRevealEnd = (event) => {
+    if (event.target !== panel || !['opacity', 'clip-path', 'max-height'].includes(event.propertyName)) return;
+    panel.removeEventListener('transitionend', onRevealEnd);
+    if (card.getAttribute('aria-expanded') === 'true') centerExpandedCard(card);
+  };
+  panel.addEventListener('transitionend', onRevealEnd);
 };
 const translatable = document.querySelectorAll('[data-tr][data-en]');
 let currentLanguage = 'tr';
@@ -34,8 +54,14 @@ document.querySelectorAll('.language').forEach((button) => {
 document.querySelectorAll('.interactive-project').forEach((project) => {
   const toggleProject = () => {
     const isExpanded = project.getAttribute('aria-expanded') === 'true';
-    project.setAttribute('aria-expanded', String(!isExpanded));
-    if (!isExpanded) centerExpandedCard(project);
+    if (isExpanded) {
+      project.setAttribute('aria-expanded', 'false');
+      return;
+    }
+    closeOtherCards(project);
+    project.setAttribute('aria-expanded', 'true');
+    project.focus({ preventScroll: true });
+    centerAfterReveal(project);
   };
 
   project.addEventListener('click', (event) => {
@@ -65,16 +91,14 @@ document.querySelectorAll('.solar-thumb').forEach((thumbnail) => {
 document.querySelectorAll('.published-game').forEach((game) => {
   const toggleDetails = () => {
     const isExpanded = game.getAttribute('aria-expanded') === 'true';
-    game.setAttribute('aria-expanded', String(!isExpanded));
-    if (!isExpanded) {
-      centerExpandedCard(game);
-      const details = game.querySelector('.published-copy');
-      details?.addEventListener('transitionend', (event) => {
-        if (event.propertyName === 'max-height' && game.getAttribute('aria-expanded') === 'true') {
-          centerExpandedCard(game);
-        }
-      }, { once: true });
+    if (isExpanded) {
+      game.setAttribute('aria-expanded', 'false');
+      return;
     }
+    closeOtherCards(game);
+    game.setAttribute('aria-expanded', 'true');
+    game.focus({ preventScroll: true });
+    centerAfterReveal(game);
   };
 
   game.addEventListener('click', (event) => {
