@@ -132,21 +132,34 @@ if (portfolioStages.length > 1) {
     transitionFrame = 0;
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const headerHeight = document.querySelector('.detail-page .topbar')?.getBoundingClientRect().height ?? 0;
-    const stageHeight = Math.max(1, window.innerHeight - headerHeight);
+    const viewportHeight = Math.max(1, window.innerHeight - headerHeight);
     portfolioStages.forEach((stage, index) => {
       let opacity = 1;
       if (!reducedMotion) {
-        const relativePosition = window.scrollY - index * stageHeight;
-        if (relativePosition >= stageHeight * 0.35) {
-          opacity = 1 - (relativePosition - stageHeight * 0.35) / (stageHeight * 0.3);
-        } else if (relativePosition <= -stageHeight * 0.35) {
-          opacity = 1 - (-relativePosition - stageHeight * 0.35) / (stageHeight * 0.3);
+        if (document.body.classList.contains('game-page')) {
+          const stageTop = stage.getBoundingClientRect().top + window.scrollY;
+          const relativePosition = window.scrollY + headerHeight - stageTop;
+          const fadeSpan = viewportHeight * 0.7;
+          if (relativePosition < 0) {
+            opacity = 1 + relativePosition / fadeSpan;
+          } else {
+            const fadeStart = stage.offsetHeight - fadeSpan;
+            if (relativePosition > fadeStart) opacity = 1 - (relativePosition - fadeStart) / fadeSpan;
+          }
+        } else {
+          const stageHeight = Math.max(1, window.innerHeight - headerHeight);
+          const relativePosition = window.scrollY - index * stageHeight;
+          if (relativePosition >= stageHeight * 0.35) {
+            opacity = 1 - (relativePosition - stageHeight * 0.35) / (stageHeight * 0.3);
+          } else if (relativePosition <= -stageHeight * 0.35) {
+            opacity = 1 - (-relativePosition - stageHeight * 0.35) / (stageHeight * 0.3);
+          }
         }
         opacity = Math.max(0, Math.min(1, opacity));
       }
       stage.style.opacity = String(opacity);
-      stage.style.filter = reducedMotion ? 'none' : `brightness(${0.48 + opacity * 0.52})`;
-      stage.style.transform = reducedMotion ? 'none' : `scale(${0.985 + opacity * 0.015})`;
+      stage.style.filter = reducedMotion ? 'none' : 'brightness(' + (0.48 + opacity * 0.52) + ')';
+      stage.style.transform = reducedMotion ? 'none' : 'scale(' + (0.985 + opacity * 0.015) + ')';
     });
   };
   const schedulePortfolioFade = () => {
