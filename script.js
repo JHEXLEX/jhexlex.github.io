@@ -137,14 +137,19 @@ if (portfolioStages.length > 1) {
       let opacity = 1;
       if (!reducedMotion) {
         if (document.body.classList.contains('game-page')) {
-          const stageTop = stage.getBoundingClientRect().top + window.scrollY;
-          const relativePosition = window.scrollY + headerHeight - stageTop;
-          const fadeSpan = viewportHeight * 0.7;
-          if (relativePosition < 0) {
-            opacity = 1 + relativePosition / fadeSpan;
+          const bounds = stage.getBoundingClientRect();
+          const viewportTop = headerHeight;
+          const viewportBottom = window.innerHeight;
+          const fadeSpan = viewportHeight * 0.3;
+          if (bounds.bottom <= viewportTop || bounds.top >= viewportBottom) {
+            opacity = 0;
           } else {
-            const fadeStart = stage.offsetHeight - fadeSpan;
-            if (relativePosition > fadeStart) opacity = 1 - (relativePosition - fadeStart) / fadeSpan;
+            if (bounds.bottom < viewportTop + fadeSpan) {
+              opacity = Math.min(opacity, (bounds.bottom - viewportTop) / fadeSpan);
+            }
+            if (bounds.top > viewportBottom - fadeSpan) {
+              opacity = Math.min(opacity, (viewportBottom - bounds.top) / fadeSpan);
+            }
           }
         } else {
           const stageHeight = Math.max(1, window.innerHeight - headerHeight);
