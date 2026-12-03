@@ -1,3 +1,12 @@
+const centerExpandedCard = (card) => {
+  window.requestAnimationFrame(() => {
+    const bounds = card.getBoundingClientRect();
+    const headerHeight = document.querySelector('.detail-page .topbar')?.getBoundingClientRect().height ?? 0;
+    const viewportCenter = (window.innerHeight + headerHeight) / 2;
+    const target = window.scrollY + bounds.top + bounds.height / 2 - viewportCenter;
+    window.scrollTo({ top: Math.max(0, target), behavior: 'smooth' });
+  });
+};
 const translatable = document.querySelectorAll('[data-tr][data-en]');
 let currentLanguage = 'tr';
 
@@ -18,6 +27,7 @@ document.querySelectorAll('.interactive-project').forEach((project) => {
   const toggleProject = () => {
     const isExpanded = project.getAttribute('aria-expanded') === 'true';
     project.setAttribute('aria-expanded', String(!isExpanded));
+    if (!isExpanded) centerExpandedCard(project);
   };
 
   project.addEventListener('click', (event) => {
@@ -48,6 +58,15 @@ document.querySelectorAll('.published-game').forEach((game) => {
   const toggleDetails = () => {
     const isExpanded = game.getAttribute('aria-expanded') === 'true';
     game.setAttribute('aria-expanded', String(!isExpanded));
+    if (!isExpanded) {
+      centerExpandedCard(game);
+      const details = game.querySelector('.published-copy');
+      details?.addEventListener('transitionend', (event) => {
+        if (event.propertyName === 'max-height' && game.getAttribute('aria-expanded') === 'true') {
+          centerExpandedCard(game);
+        }
+      }, { once: true });
+    }
   };
 
   game.addEventListener('click', (event) => {
