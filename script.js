@@ -1,5 +1,13 @@
 const centerExpandedCard = (card) => {
   window.requestAnimationFrame(() => {
+    const stage = card.closest('.portfolio-stage');
+    if (stage) {
+      const cardBounds = card.getBoundingClientRect();
+      const stageBounds = stage.getBoundingClientRect();
+      const target = stage.scrollTop + cardBounds.top - stageBounds.top + cardBounds.height / 2 - stage.clientHeight / 2;
+      stage.scrollTo({ top: Math.max(0, target), behavior: 'smooth' });
+      return;
+    }
     const bounds = card.getBoundingClientRect();
     const headerHeight = document.querySelector('.detail-page .topbar')?.getBoundingClientRect().height ?? 0;
     const viewportCenter = (window.innerHeight + headerHeight) / 2;
