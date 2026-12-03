@@ -43,3 +43,22 @@ document.querySelectorAll('.solar-thumb').forEach((thumbnail) => {
     thumbnail.classList.add('active');
   });
 });
+
+document.querySelectorAll('.published-game').forEach((game) => {
+  const toggleDetails = () => {
+    const isExpanded = game.getAttribute('aria-expanded') === 'true';
+    game.setAttribute('aria-expanded', String(!isExpanded));
+  };
+
+  game.addEventListener('click', (event) => {
+    if (event.target.closest('a, button')) return;
+    toggleDetails();
+  });
+
+  game.addEventListener('keydown', (event) => {
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault();
+      toggleDetails();
+    }
+  });
+});
