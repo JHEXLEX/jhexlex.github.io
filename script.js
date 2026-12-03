@@ -110,6 +110,7 @@ if (portfolioStages.length > 1) {
       }
       stage.style.opacity = String(opacity);
       stage.style.filter = reducedMotion ? 'none' : `brightness(${0.48 + opacity * 0.52})`;
+      stage.style.transform = reducedMotion ? 'none' : `scale(${0.985 + opacity * 0.015})`;
     });
   };
   const schedulePortfolioFade = () => {
