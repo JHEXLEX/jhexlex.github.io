@@ -77,15 +77,27 @@ document.querySelectorAll('.interactive-project').forEach((project) => {
   });
 });
 
-document.querySelectorAll('.solar-thumb').forEach((thumbnail) => {
-  thumbnail.addEventListener('click', () => {
-    const mainImage = document.querySelector('.solar-main-image');
-    if (!mainImage) return;
-    mainImage.src = thumbnail.dataset.image;
-    mainImage.alt = thumbnail.dataset.alt;
-    document.querySelectorAll('.solar-thumb').forEach((item) => item.classList.remove('active'));
-    thumbnail.classList.add('active');
-  });
+document.querySelectorAll('.solar-photo-gallery').forEach((gallery) => {
+  const mainImage = gallery.querySelector('.solar-main-image');
+  const dots = [...gallery.querySelectorAll('.solar-dot')];
+  const previous = gallery.querySelector('.solar-prev');
+  const next = gallery.querySelector('.solar-next');
+  if (!mainImage || !dots.length) return;
+  let activeIndex = Math.max(0, dots.findIndex((dot) => dot.classList.contains('active')));
+  const showSlide = (index) => {
+    activeIndex = (index + dots.length) % dots.length;
+    const activeDot = dots[activeIndex];
+    mainImage.src = activeDot.dataset.image;
+    mainImage.alt = activeDot.dataset.alt;
+    dots.forEach((dot, dotIndex) => {
+      const isActive = dotIndex === activeIndex;
+      dot.classList.toggle('active', isActive);
+      dot.setAttribute('aria-current', String(isActive));
+    });
+  };
+  previous?.addEventListener('click', () => showSlide(activeIndex - 1));
+  next?.addEventListener('click', () => showSlide(activeIndex + 1));
+  dots.forEach((dot, index) => dot.addEventListener('click', () => showSlide(index)));
 });
 
 document.querySelectorAll('.published-game').forEach((game) => {
